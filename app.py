@@ -3,6 +3,8 @@
        streamlit run app.py
 """
 import os
+import csv
+from datetime import datetime
 import numpy as np
 import pandas as pd
 import folium
@@ -66,17 +68,51 @@ locations = {
 emotions = {
     "기분 좋음": {"교류성": 2, "개방감": 2}, "슬픔": {"조용함": 3, "휴식성": 2},
     "화남": {"사람없음": 2, "산책": 3}, "쓸쓸함": {"자연": 2, "휴식성": 2},
-    "피곤함": {"휴식성": 4, "조용함": 2},
+    "피곤함": {"휴식성": 4, "조용함": 2}, "불안함": {"조용함": 3, "사람없음": 2, "혼자": 1},
+    "무기력함": {"자연": 2, "산책": 2, "개방감": 2},
 }
-emoji = {"기분 좋음": "😄", "슬픔": "😢", "화남": "😠", "쓸쓸함": "😔", "피곤함": "😴"}
-situations = {
-    "공강": {"휴식성": 3}, "공부": {"공부": 4, "조용함": 2},
-    "혼자 있고 싶음": {"혼자": 4, "사람없음": 2}, "친구와 수다": {"수다": 4, "교류성": 2},
-    "산책": {"산책": 4, "자연": 2}, "배달음식": {"배달": 4},
+emoji = {"기분 좋음": "😄", "슬픔": "😢", "화남": "😠", "쓸쓸함": "😔", "피곤함": "😴",
+         "불안함": "😰", "무기력함": "🥱"}
+# 감정을 '공간 욕구'로 묶어서 설명 (감정이 많아도 욕구는 몇 가지로 정리됨)
+emotion_need = {"기분 좋음": "활력 유지", "슬픔": "회복", "화남": "진정", "쓸쓸함": "위로·연결",
+                "피곤함": "회복", "불안함": "진정", "무기력함": "환기"}
+activities = {  # 무엇을 하고 싶나요? (활동만)
+    "공부": {"공부": 4, "조용함": 2}, "팀플·대화": {"수다": 3, "교류성": 2},
+    "쉬기·멍때리기": {"휴식성": 3}, "식사·간식": {"배달": 4}, "산책": {"산책": 4, "자연": 2},
 }
-preferences = {
-    "조용한 곳": {"조용함": 3}, "사람 적은 곳": {"사람없음": 3}, "자연이 있는 곳": {"자연": 3},
-    "탁 트인 곳": {"개방감": 3}, "쉬기 좋은 곳": {"휴식성": 3}, "실내": {"실내": 3}, "야외": {"야외": 3},
+companions = {  # 누구와 함께인가요?
+    "혼자": {"혼자": 3, "사람없음": 1}, "친구와": {"수다": 2, "교류성": 2},
+    "여럿이(팀)": {"수다": 2, "교류성": 1, "개방감": 1},
+}
+moods = {  # 어떤 분위기? (최대 2개)
+    "조용한": {"조용함": 3}, "한적한": {"사람없음": 3}, "자연과 가까운": {"자연": 3},
+    "탁 트인": {"개방감": 3}, "아늑한": {"휴식성": 2, "조용함": 1}, "활기찬": {"교류성": 3},
+}
+placements = ["상관없음", "실내", "야외"]
+slots = ["오전", "점심", "오후", "저녁"]
+seasons = ["평소", "시험기간"]
+food = ["학생회관 쿱스켓", "피라미드 밑 쿱스켓", "뚜레쥬르", "카페잉", "숭실포레스트"]
+lib = ["도서관", "도서관 1층 홀", "도서관 세미나실", "도서관 앞 테이블", "안익태 1층", "미래관 1층 소파"]
+# 시간대·시기 혼잡도 보정 (장소 목록, 조건, 점수 변화) ※ 팀 가정값 → 현장 조사 후 교체
+crowd_rules = [
+    (food, "점심", {"사람없음": -2, "조용함": -1}),
+    (food, "저녁", {"사람없음": 1}),
+    (lib, "시험기간", {"사람없음": -2}),
+]
+rubric = {
+    "조용함": ("대화·소음이 계속 들림", "주변 소리가 거의 안 들림"),
+    "사람없음": ("항상 붐빔", "평소 사람이 거의 없음"),
+    "개방감": ("막히고 좁은 느낌", "시야가 탁 트임"),
+    "자연": ("나무·풀이 안 보임", "녹지와 나무가 가득"),
+    "휴식성": ("오래 앉아 있기 불편", "편하게 앉아 쉴 수 있음"),
+    "교류성": ("말 걸기 어려운 분위기", "사람들과 어울리기 쉬움"),
+    "공부": ("공부하기 어려움", "책상·집중 환경 갖춤"),
+    "수다": ("대화하면 눈치 보임", "마음껏 대화 가능"),
+    "혼자": ("혼자 있기 어색", "혼자여도 자연스러움"),
+    "산책": ("걸을 거리가 없음", "걷기 좋은 길이 있음"),
+    "배달": ("음식 받기 어려움", "음식 받고 먹기 편함"),
+    "실내": ("실내가 아님(0점)", "완전한 실내"),
+    "야외": ("야외가 아님(0점)", "완전한 야외"),
 }
 mood_keywords = {
     "기분 좋음": ["행복", "신나", "설레", "기쁘", "즐거", "최고", "기분 좋", "기분이 좋"],
@@ -84,6 +120,8 @@ mood_keywords = {
     "화남": ["화나", "짜증", "열받", "답답", "스트레스"],
     "쓸쓸함": ["외로", "쓸쓸", "허전", "심심"],
     "피곤함": ["피곤", "졸려", "지쳐", "피로", "번아웃", "힘이 없"],
+    "불안함": ["불안", "걱정", "초조", "긴장", "떨려", "무서"],
+    "무기력함": ["무기력", "귀찮", "의욕", "멍해", "공허", "지루"],
 }
 danger_words = ["죽고 싶", "죽고싶", "자살", "사라지고 싶"]
 ai_messages = {
@@ -92,6 +130,8 @@ ai_messages = {
     "화남": "잠깐 머리를 식힐 수 있는 장소를 골라봤어요.",
     "쓸쓸함": "편하게 시간을 보낼 수 있는 장소를 골라봤어요.",
     "피곤함": "잠시 쉬어가기 좋은 장소를 골라봤어요.",
+    "불안함": "조용히 마음을 가라앉힐 장소를 골라봤어요.",
+    "무기력함": "바람 쐬며 환기할 만한 장소를 골라봤어요.",
 }
 reason_texts = {
     "조용함": "조용해서", "사람없음": "사람이 적어서", "개방감": "탁 트여 있어서",
@@ -112,15 +152,23 @@ def analyze_mood(text):
     return sorted(scores, key=scores.get, reverse=True)[:2]
 
 
-def recommend(selected, situation, preference):
+def recommend(selected, activity, companion, mood_sel, placement, slot, season):
     df = pd.DataFrame(places)
-    if preference in ("실내", "야외"):
-        df = df[df[preference] > 0].copy()
+    if season != "시험기간":  # 피라미드는 시험기간에만 출입 가능
+        df = df[df["장소"] != "피라미드"]
+    if placement in ("실내", "야외"):
+        df = df[df[placement] > 0]
+    df = df.copy()
+    for names, key, delta in crowd_rules:  # 시간대·시기 혼잡도 보정
+        if key in (slot, season):
+            m = df["장소"].isin(names)
+            for f, d in delta.items():
+                df.loc[m, f] = (df.loc[m, f] + d).clip(0, 5)
     weights = {}
-    for e in selected:
+    for e in selected:  # 감정이 여러 개면 영향력을 나눔
         for f, w in emotions[e].items():
             weights[f] = weights.get(f, 0) + w / len(selected)
-    for sel in (situations[situation], preferences[preference]):
+    for sel in [activities[activity], companions[companion]] + [moods[x] for x in mood_sel]:
         for f, w in sel.items():
             weights[f] = weights.get(f, 0) + w
     feats = list(weights)
@@ -226,6 +274,18 @@ def nav(back, label="← 뒤로"):
         go(back)
 
 
+def save_feedback(rating):
+    """추천 만족도를 feedback.csv에 한 줄씩 저장 (발표용 사용자 반응 자료)"""
+    row = [datetime.now().strftime("%Y-%m-%d %H:%M"), "/".join(ss.emotions), ss.activity,
+           ss.companion, "/".join(ss.mood_sel), ss.placement, ss.slot, ss.season,
+           ss.result.iloc[0]["장소"], rating]
+    try:
+        with open(os.path.join(BASE, "feedback.csv"), "a", newline="", encoding="utf-8-sig") as f:
+            csv.writer(f).writerow(row)
+    except OSError:
+        pass
+
+
 # ───────────── 화면들 ─────────────
 page = ss.page
 
@@ -262,24 +322,42 @@ elif page == "mood":
 elif page == "choice":
     nav("mood")
     mascot("거의 다 왔어! 조금만 더 알려줘")
-    ss.situation = st.selectbox("지금 무엇을 하고 싶나요?", list(situations))
-    ss.preference = st.selectbox("어떤 분위기의 공간이 좋나요?", list(preferences))
+    ss.activity = st.selectbox("① 무엇을 하고 싶나요?", list(activities))
+    ss.companion = st.radio("② 누구와 함께인가요?", list(companions), horizontal=True)
+    ss.mood_sel = st.multiselect("③ 어떤 분위기가 좋나요? (최대 2개)", list(moods),
+                                 default=["조용한"], max_selections=2)
+    ss.placement = st.radio("④ 실내·야외", placements, horizontal=True)
+    c1, c2 = st.columns(2)
+    ss.slot = c1.selectbox("⑤ 언제 가나요?", slots, index=1)
+    ss.season = c2.selectbox("⑥ 시기", seasons)
     if st.button("분석하기 ›", type="primary"):
-        ss.result, ss.weights = recommend(ss.emotions, ss.situation, ss.preference)
-        go("analysis")
+        if not ss.mood_sel:
+            st.warning("분위기를 1개 이상 골라 주세요.")
+        else:
+            ss.result, ss.weights = recommend(ss.emotions, ss.activity, ss.companion,
+                                              ss.mood_sel, ss.placement, ss.slot, ss.season)
+            go("analysis")
 
 elif page == "analysis":
     nav("choice")
     mascot("음! 네가 말한 걸 바탕으로 이렇게 분석했어!")
-    chips = " ".join(f"`{e}`" for e in ss.emotions)
-    st.markdown(f"**AI 감정 분석 결과**  \n현재 감정 {chips} · 상황 `{ss.situation}` · 선호 `{ss.preference}`")
+    needs = " · ".join(dict.fromkeys(emotion_need[e] for e in ss.emotions))
+    st.markdown(f"**AI 감정 분석 결과**  \n현재 감정 {' '.join(f'`{e}`' for e in ss.emotions)}"
+                f" → 공간 욕구 **{needs}**")
+    st.markdown(f"활동 `{ss.activity}` · 동행 `{ss.companion}` · 분위기 "
+                f"{' '.join(f'`{m}`' for m in ss.mood_sel)} · `{ss.placement}` · `{ss.slot}` · `{ss.season}`")
     st.markdown("**공간 요구 특성 (0~5점)**")
     top = max(ss.weights.values())
     bars({k: round(v / top * 5, 1) for k, v in sorted(ss.weights.items(), key=lambda x: -x[1])}, 5, "점")
     for e in ss.emotions:
         st.caption(ai_messages[e])
+    if ss.slot == "점심" or ss.season == "시험기간":
+        st.caption("⏱ 시간대·시기에 따른 혼잡도 보정이 적용됐어요.")
     if st.button("추천 장소 보기 ›", type="primary"):
         go("top3")
+    if st.button("📊 점수는 어떻게 나왔나요?"):
+        ss.prev = "analysis"
+        go("method")
 
 elif page == "top3":
     nav("analysis")
@@ -297,6 +375,15 @@ elif page == "top3":
         if st.button("자세히 보기 ›", key=f"d{rank}"):
             ss.selected = row["장소"]
             go("detail")
+    st.markdown("**추천이 도움이 됐나요?**")
+    f1, f2 = st.columns(2)
+    for col, label, val in ((f1, "👍 도움됐어요", "좋음"), (f2, "👎 아쉬워요", "아쉬움")):
+        if col.button(label, key="fb" + val):
+            save_feedback(val)
+            st.success("의견 고마워요! 추천을 개선하는 데 쓸게요.")
+    if st.button("📊 점수는 어떻게 나왔나요?"):
+        ss.prev = "top3"
+        go("method")
     if st.button("🗺️ 캠퍼스 지도로 보기", type="primary"):
         ss.selected = None
         go("map")
@@ -325,4 +412,36 @@ elif page == "detail":
     if row["장소"] in locations:
         components.html(create_map(ss.result, locations[row["장소"]])._repr_html_(), height=440)
 
-st.caption("※ 점수는 팀에서 정한 예시 기준이며, 실시간 혼잡도나 출입 가능 여부는 반영하지 않습니다.")
+elif page == "method":
+    nav(ss.get("prev", "home"))
+    st.markdown("## 📊 점수는 어떻게 나왔나요?")
+    st.markdown("""
+**1. 계산 순서**  
+기분·활동·동행·분위기를 고르면 각각 '공간 특성 가중치'로 바뀌어요. 장소마다 0~5점으로 매겨 둔
+특성 점수에 이 가중치를 곱해 더한 뒤, 만점 대비 비율을 적합도로 보여 줘요.  
+`적합도 = Σ(장소 특성 점수 × 가중치) ÷ (5 × Σ가중치) × 100`
+
+**2. 감정이 많은데 어떻게 다루나요?**  
+감정을 7가지로 나열하되 결과는 '공간 욕구'(진정·회복·위로·환기·활력)로 묶어 설명해요. 감정을 2개까지
+고르면 가중치를 반씩 나눠 반영하고, 직접 쓴 글은 키워드로 분석해요. 위험 표현이 있으면 추천 대신 상담 안내를 보여 줘요.
+(참고 개념: 주의회복이론, 스트레스 회복이론, 프라이버시 조절이론)
+
+**3. 사람마다 느낌이 다른데 객관적인가요?**  
+'객관적'이라기보다 **같은 기준표로 평가한 값**이에요. 소음·사람 수·실내외처럼 확인할 수 있는 특성은 아래
+기준표로 매기고, 느낌에 따라 달라지는 부분(활동·동행·분위기)은 사용자가 직접 골라 가중치로 반영해요.
+같은 카페도 '공부'와 '수다' 점수를 따로 두어 용도별로 달라지게 했어요.
+
+**4. 시간대·시기 혼잡도**  
+점심의 식당·카페, 시험기간의 도서관권은 사람없음 점수를 낮추고, 피라미드는 시험기간에만 추천해요.
+보정값은 현재 팀의 가정값이며, 현장 조사 결과로 바꿀 예정이에요.
+
+**5. 평가 데이터**  
+현재 점수는 팀이 정한 예시 평가예요. 팀원들이 현장을 방문해 기준표대로 평가한 평균으로 교체할 예정이에요.
+""")
+    st.markdown("**점수 기준표**")
+    st.dataframe(pd.DataFrame([(k, v[0], v[1]) for k, v in rubric.items()],
+                              columns=["특성", "낮은 점수(0~1)", "높은 점수(5)"]), hide_index=True)
+    st.markdown("**장소별 평가 점수**")
+    st.dataframe(pd.DataFrame(places).set_index("장소"))
+
+st.caption("※ 점수와 시간대·시기 보정값은 팀 예시 기준이며, 실시간 혼잡도는 반영하지 않습니다.")
