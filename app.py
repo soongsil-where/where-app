@@ -213,15 +213,24 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
 html,body,.stApp,button,input,textarea{font-family:'Noto Sans KR',sans-serif;}
-.stApp{background:#d6f3ea;}
-.block-container{max-width:430px;margin:14px auto;padding:1.2rem 1.1rem 2rem;border-radius:34px;
-  background:linear-gradient(180deg,#bfe3fb 0,#dcf2f3 240px,#f3fcf9 540px,#f3fcf9 100%);
-  box-shadow:0 8px 30px #1b9a9733;}
+.stApp{position:relative;background:linear-gradient(180deg,#bfe3fb 0,#d3eef6 220px,#e4f6f3 430px,#f1fbf8 700px,#f1fbf8 100%);}
+.stApp::before{content:"";position:absolute;left:0;right:0;top:250px;height:170px;pointer-events:none;
+  background:radial-gradient(ellipse 38% 90% at 18% 100%,#ffffffcc 99%,transparent 100%),
+    radial-gradient(ellipse 34% 75% at 55% 100%,#ffffffaa 99%,transparent 100%),
+    radial-gradient(ellipse 36% 85% at 92% 100%,#ffffffcc 99%,transparent 100%);}
+.block-container{max-width:430px;margin:0 auto;padding:1.5rem 1.1rem 3rem;position:relative;z-index:1;}
 header,footer{visibility:hidden;}
-.title{font-size:2rem;font-weight:800;color:#1d3f55;line-height:1.25}
+.title{font-size:2.4rem;font-weight:800;color:#1d3f55;line-height:1.25}
 .sub{color:#456a7a;margin-bottom:.4rem}
-.bubble{background:#fff;border-radius:20px;padding:.7rem .95rem;box-shadow:0 3px 10px #0001;
+.bubble{position:relative;background:#fff;border-radius:22px;padding:.8rem 1rem;box-shadow:0 3px 10px #0001;
   color:#234;font-weight:500;line-height:1.45}
+.bubble.tr::after{content:"";position:absolute;right:-8px;bottom:16px;border:9px solid transparent;
+  border-left-color:#fff;border-right:0}
+.bubble.tl::after{content:"";position:absolute;left:-8px;bottom:16px;border:9px solid transparent;
+  border-right-color:#fff;border-left:0}
+.pinfo{flex:1}
+.chev{align-self:center;flex:none;width:28px;height:28px;border-radius:50%;background:#eef3f3;color:#889;
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem}
 .mascot{font-size:4.5rem;text-align:center}
 .card{background:#ffffffee;border-radius:22px;padding:1rem 1.1rem;box-shadow:0 3px 14px #1b9a9720;margin:.6rem 0}
 .chip{display:inline-block;background:#dff3f1;color:#157b79;border-radius:999px;padding:2px 12px;
@@ -241,10 +250,12 @@ header,footer{visibility:hidden;}
 .bar-label{width:62px}.bar-val{width:48px;text-align:right;font-weight:600}
 .bar-bg{flex:1;background:#e3efee;border-radius:8px;height:10px}
 .bar-fg{background:#2aa79f;border-radius:8px;height:10px}
-.stButton>button{border-radius:999px;font-weight:600;width:100%;border:1px solid #bfe3df;
-  background:#ffffffd9;color:#1d4a63;padding:.45rem 0}
+.stButton,[data-testid="stButton"]{width:100%}
+.stButton>button,[data-testid="stButton"]>button{border-radius:999px;font-weight:600;width:100%;
+  min-height:3rem;padding:.7rem 1.2rem;border:1px solid #bfe3df;background:#ffffffd9;color:#1d4a63}
 .stButton>button[kind="primary"],.stButton button[data-testid="stBaseButton-primary"]{
-  background:#1b8f8c;color:#fff;border:none;padding:.7rem 0;box-shadow:0 4px 12px #1b8f8c55}
+  background:#1b8f8c;color:#fff;border:none;min-height:3.3rem;padding:.8rem 1.4rem;
+  box-shadow:0 4px 12px #1b8f8c55}
 </style>""", unsafe_allow_html=True)
 
 ss = st.session_state
@@ -252,9 +263,9 @@ ss.setdefault("page", "home")
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
-# ★ 슝슝이 배치 비율: 말풍선과 캐릭터의 가로 비율 [왼쪽, 오른쪽]
-#   일반 화면은 [말풍선, 캐릭터], 시작 화면은 [캐릭터, 말풍선] 순서예요. 예) [3,2] 기본, [2,3]=캐릭터 크게
-MASCOT_COLS = [3, 2]
+# ★ 슝슝이 크기 설정: 캐릭터 쪽 숫자가 클수록 커져요
+MASCOT_COLS = [1, 1]   # 일반 화면 [말풍선, 캐릭터]
+HOME_COLS = [5, 3]     # 시작 화면 [캐릭터, 말풍선]
 
 
 def find_img(name):
@@ -281,8 +292,8 @@ def img_uri(path):
 def mascot(msg, home=False):
     """말풍선 + 슝슝이 (시안처럼 가로 배치). 화면별 mascot_<화면>.png → mascot.png → 이모지 순"""
     p = find_img("mascot_" + ss.page) or find_img("mascot")
-    left, right = st.columns(MASCOT_COLS)
-    bubble = f'<div class="bubble" style="margin-top:{10 if home else 30}px">{msg}</div>'
+    left, right = st.columns(HOME_COLS if home else MASCOT_COLS)
+    bubble = f'<div class="bubble {"tl" if home else "tr"}" style="margin-top:{40 if home else 50}px">{msg}</div>'
     char_col, bubble_col = (left, right) if home else (right, left)
     with char_col:
         if p:
@@ -327,7 +338,7 @@ def place_card(row, rank):
     img = f'<img src="{img_uri(p)}">' if p else '<div class="noimg">🏞️</div>'
     return (f'<div class="pcard"><div class="pimg">{img}<span class="badge">{rank}위</span></div>'
             f'<div class="pinfo"><b>{name}</b><div class="pscore">{row["적합도"]}점</div>'
-            f'{tags_html(row)}{note_html(name)}</div></div>')
+            f'{tags_html(row)}{note_html(name)}</div><div class="chev">›</div></div>')
 
 
 def save_feedback(rating):
@@ -340,6 +351,12 @@ def save_feedback(rating):
             csv.writer(f).writerow(row)
     except OSError:
         pass
+
+
+if ss.page == "home" and find_img("bg_home"):
+    st.markdown("<style>.stApp{background:linear-gradient(180deg,#bfe3fbcc 0,#e4f6f3ee 55%,#f1fbf8 100%),"
+                f"url({img_uri(find_img('bg_home'))}) center top/cover no-repeat;}}</style>",
+                unsafe_allow_html=True)
 
 
 # ───────────── 화면들 ─────────────
