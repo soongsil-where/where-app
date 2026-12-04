@@ -13,7 +13,7 @@ import folium
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="오늘 어디 가지?", page_icon="🐴", layout="centered")
+st.set_page_config(page_title="오늘 어디 가지?", page_icon="📍", layout="centered")
 
 # ───────────── 데이터 (기존 코드 그대로) ─────────────
 columns = ["조용함", "사람없음", "개방감", "자연", "휴식성", "교류성", "공부",
@@ -213,12 +213,8 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
 html,body,.stApp,button,input,textarea{font-family:'Noto Sans KR',sans-serif;}
-.stApp{position:relative;background:linear-gradient(180deg,#bfe3fb 0,#d3eef6 220px,#e4f6f3 430px,#f1fbf8 700px,#f1fbf8 100%);}
-.stApp::before{content:"";position:absolute;left:0;right:0;top:250px;height:170px;pointer-events:none;
-  background:radial-gradient(ellipse 38% 90% at 18% 100%,#ffffffcc 99%,transparent 100%),
-    radial-gradient(ellipse 34% 75% at 55% 100%,#ffffffaa 99%,transparent 100%),
-    radial-gradient(ellipse 36% 85% at 92% 100%,#ffffffcc 99%,transparent 100%);}
-.block-container{max-width:430px;margin:0 auto;padding:1.5rem 1.1rem 3rem;position:relative;z-index:1;}
+.stApp{background:linear-gradient(180deg,#bfe3fb 0,#d3eef6 220px,#e4f6f3 430px,#f1fbf8 700px,#f1fbf8 100%);}
+.block-container{max-width:430px;margin:0 auto;padding:1.5rem 1.1rem 3rem;}
 header,footer{visibility:hidden;}
 .title{font-size:2.4rem;font-weight:800;color:#1d3f55;line-height:1.25}
 .sub{color:#456a7a;margin-bottom:.4rem}
