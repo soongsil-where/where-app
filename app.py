@@ -4,6 +4,7 @@
 """
 import os
 import csv
+from html import escape
 import base64
 import functools
 from datetime import datetime
@@ -13,7 +14,7 @@ import folium
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="오늘 어디 가지?", page_icon="🐴", layout="wide")
+st.set_page_config(page_title="오늘 어디 가지? : SSU SPOT", page_icon="📍", layout="wide")
 
 # ───────────── 데이터 (기존 코드 그대로) ─────────────
 columns = ["조용함", "사람없음", "개방감", "자연", "휴식성", "교류성", "공부",
@@ -149,8 +150,7 @@ reason_texts = {
 notes = {
     "피라미드": "※ 시험기간에만 출입할 수 있어요",
     "안익태 앞 테이블": "※ 수업 전후에는 붐비고, 흡연하는 사람이 많을 수 있어요",
-    "돌계단(슈파크)": "※ 밤에는 얼굴이 잘 안 보여서 친한 친구와 가는 걸 추천해요",
-}
+  }
 
 
 # ───────────── 로직 (기존 함수 재사용) ─────────────
@@ -349,7 +349,7 @@ def place_card(row, rank, vertical=False):
 
 
 def save_feedback(rating, comment=""):
-    """추천 만족도를 feedback.csv에 한 줄씩 저장 (발표용 사용자 반응 자료)"""
+    """추천 만족도와 의견을 feedback.csv에 한 줄씩 저장"""
     row = [datetime.now().strftime("%Y-%m-%d %H:%M"), "/".join(ss.emotions), ss.activity,
            ss.companion, "/".join(ss.mood_sel), ss.placement, ss.slot, ss.season,
            ss.result.iloc[0]["장소"], rating, comment.strip().replace("\n", " ")]
@@ -360,13 +360,123 @@ def save_feedback(rating, comment=""):
         pass
 
 
+# ── 후기·혼잡도 제보 / 즐겨찾기 / 슝슝이 응원 ──
+REV_PATH = os.path.join(BASE, "reviews.csv")
+REV_COLS = ["시각", "장소", "별점", "혼잡도", "한줄평"]
+CROWD = ["한적해요", "보통이에요", "붐벼요"]
+all_names = [p["장소"] for p in places]
+neg_msgs = {
+    "슬픔": "마음이 좀 무거웠구나. 괜찮아, 천천히 쉬어가도 돼. 슝슝이가 조용한 곳 찾아줄게!",
+    "화남": "많이 답답했겠다. 잠깐 걸으면서 숨 한번 크게 쉬어보자!",
+    "쓸쓸함": "혼자인 것 같을 땐 슝슝이가 옆에 있을게. 마음 편한 곳으로 가보자!",
+    "피곤함": "오늘도 고생 많았어. 잠깐 쉬어가도 괜찮아.",
+    "불안함": "괜찮아, 천천히 숨 쉬어봐. 조용한 곳에서 마음을 가라앉혀 보자.",
+    "무기력함": "아무것도 하기 싫은 날도 있어. 바람만 쐬어도 충분해!",
+}
+
+
+def load_reviews(name):
+    try:
+        df = pd.read_csv(REV_PATH, header=None, names=REV_COLS, encoding="utf-8-sig")
+        return df[df["장소"] == name]
+    except Exception:
+        return pd.DataFrame(columns=REV_COLS)
+
+
+def add_review(name, stars, crowd, comment):
+    comment = comment.strip().replace("\n", " ")[:100]
+    try:
+        with open(REV_PATH, "a", newline="", encoding="utf-8-sig") as f:
+            csv.writer(f).writerow([datetime.now().strftime("%Y-%m-%d %H:%M"), name, stars, crowd, comment])
+        return True
+    except OSError:
+        return False
+
+
+def star_str(v):
+    n = pd.to_numeric(v, errors="coerce")
+    n = 0 if pd.isna(n) else int(n)
+    return "★" * n + "☆" * (5 - n)
+
+
+def get_favs():
+    if "favs" not in ss:  # 주소의 ?fav=... 에서 불러와서, 새로고침해도 유지돼요
+        ss.favs = [n for n in str(st.query_params.get("fav", "")).split(",") if n in all_names]
+    return ss.favs
+
+
+def toggle_fav(name):
+    favs = get_favs()
+    if name in favs:
+        favs.remove(name)
+    else:
+        favs.append(name)
+    if favs:
+        st.query_params["fav"] = ",".join(favs)
+    elif "fav" in st.query_params:
+        del st.query_params["fav"]
+
+
+def place_extras(name):
+    """즐겨찾기 버튼 + 후기·혼잡도 제보 (상세/장소 화면 공통)"""
+    k = f"{ss.page}_{name}"
+    if st.button("⭐ 즐겨찾기 해제" if name in get_favs() else "☆ 즐겨찾기 추가", key=k + "_fav"):
+        toggle_fav(name)
+        st.rerun()
+    st.markdown("### 💬 이용 후기·혼잡도 제보")
+    with st.expander("✏️ 후기 남기기"):
+        stars = st.slider("별점", 1, 5, 4, key=k + "_s")
+        crowd = st.radio("지금 혼잡도", CROWD, index=1, horizontal=True, key=k + "_c")
+        text = st.text_input("한줄평 (100자 이내)", max_chars=100, key=k + "_t")
+        if st.button("제보하기", key=k + "_b"):
+            if add_review(name, stars, crowd, text):
+                st.success("제보 고마워요! 다른 학생들에게 도움이 돼요.")
+            else:
+                st.warning("저장하지 못했어요. 잠시 후 다시 시도해 주세요.")
+    rv = load_reviews(name)
+    if rv.empty:
+        st.caption("아직 제보가 없어요. 첫 후기를 남겨 주세요!")
+        return
+    avg = pd.to_numeric(rv["별점"], errors="coerce").mean()
+    recent = rv["혼잡도"].tail(10).value_counts()
+    summ = " · ".join(f"{c} {recent.get(c, 0)}" for c in CROWD)
+    st.markdown(f'<div class="card"><b>★ {avg:.1f}</b> ({len(rv)}명) &nbsp; 최근 혼잡도: {summ}</div>',
+                unsafe_allow_html=True)
+    for _, r in rv.tail(5).iloc[::-1].iterrows():
+        cm = "" if pd.isna(r["한줄평"]) else str(r["한줄평"])
+        st.markdown(f'<div class="card" style="padding:.6rem 1rem">{star_str(r["별점"])} '
+                    f'<small>{escape(str(r["혼잡도"]))} · {escape(str(r["시각"])[:10])}</small><br>'
+                    f'{escape(cm)}</div>', unsafe_allow_html=True)
+
+
+def mini_card(name):
+    p, row = find_img(name), next(x for x in places if x["장소"] == name)
+    img = f'<img src="{img_uri(p)}">' if p else '<div class="noimg">🏞️</div>'
+    top = [f for f in sorted(columns, key=lambda f: -row[f]) if f not in ("실내", "야외")][:3]
+    tags = "".join(f'<span class="tag">{t}</span>' for t in top)
+    return (f'<div class="pcard"><div class="pimg">{img}</div><div class="pinfo"><b>{name}</b><br>{tags}</div>'
+            f'<div class="chev">›</div></div>')
+
+
+def cheer_box(emotions_sel):
+    """부정적인 감정을 골랐을 때 슝슝이가 건네는 한마디"""
+    msgs = [neg_msgs[e] for e in emotions_sel if e in neg_msgs]
+    if not msgs:
+        return
+    p = find_img("mascot_cheer") or find_img("mascot")
+    face = f'<img src="{img_uri(p)}" style="width:100px;flex:none">' if p else '<div style="font-size:3rem">🐴</div>'
+    st.markdown(f'<div style="display:flex;align-items:center;gap:14px;margin:.6rem 0">'
+                f'<div class="bubble tr" style="flex:1">{"<br><br>".join(msgs)}</div>{face}</div>',
+                unsafe_allow_html=True)
+
+
 if ss.page == "home" and find_img("bg_home"):
     st.markdown("<style>.stApp{background:linear-gradient(180deg,#bfe3fbcc 0,#e4f6f3ee 55%,#f1fbf8 100%),"
                 f"url({img_uri(find_img('bg_home'))}) center top/cover no-repeat;}}</style>",
                 unsafe_allow_html=True)
 
 
-st.markdown(f"<style>.block-container{{max-width:{1100 if ss.page in ('top3', 'map', 'detail') else 760}px;}}</style>",
+st.markdown(f"<style>.block-container{{max-width:{1100 if ss.page in ('top3', 'map', 'detail', 'place') else 760}px;}}</style>",
             unsafe_allow_html=True)
 
 
@@ -383,6 +493,8 @@ if page == "home":
         if st.button("지금 시작하기 ›", type="primary"):
             ss.pick = []
             go("mood")
+        if st.button(f"⭐ 즐겨찾기 보기 ({len(get_favs())})"):
+            go("favs")
     with R:
         p = find_img("mascot_home") or find_img("mascot")
         if p:
@@ -404,6 +516,7 @@ elif page == "mood":
             elif len(ss.pick) < 2:
                 ss.pick.append(e)
             st.rerun()
+    cheer_box(ss.pick)
     text = st.text_area("직접 입력", placeholder="지금 기분을 자유롭게 적어보세요!", height=80,
                         label_visibility="collapsed")
     if st.button("다음 ›", type="primary"):
@@ -423,7 +536,7 @@ elif page == "mood":
 
 elif page == "choice":
     nav("mood")
-    mascot("거의 다 왔어! 조금만 더 알려줘")
+    mascot("거의 다 왔어! 조금만 더 알려줘!")
     ss.activity = st.selectbox("① 무엇을 하고 싶나요?", list(activities))
     ss.companion = st.radio("② 누구와 함께인가요?", list(companions), horizontal=True)
     ss.mood_sel = st.multiselect("③ 어떤 분위기가 좋나요? (최대 2개)", list(moods),
@@ -448,6 +561,7 @@ elif page == "analysis":
     conds = [ss.activity, ss.companion] + ss.mood_sel + [ss.placement, ss.slot, ss.season]
     st.markdown(f'<div class="card"><b>✨ AI 감정 분석 결과</b><br>현재 감정 {chip(ss.emotions)}<br>'
                 f'공간 욕구 {chip(needs)}<br>선택 조건 {chip(conds)}</div>', unsafe_allow_html=True)
+    cheer_box(ss.emotions)
     st.markdown("**공간 요구 특성 (0~5점)**")
     top = max(ss.weights.values())
     bars({k: round(v / top * 5, 1) for k, v in sorted(ss.weights.items(), key=lambda x: -x[1])}, 5, "점")
@@ -485,7 +599,7 @@ elif page == "top3":
         if st.button("✉️ 의견만 보내기"):
             if comment.strip():
                 save_feedback("의견", comment)
-                st.success("의견이 전달됐어요. 고마워요!")
+                st.success("의견이 저장됐어요. 고마워요!")
             else:
                 st.warning("의견을 먼저 입력해 주세요.")
         if st.button("📊 점수는 어떻게 나왔나요?"):
@@ -521,8 +635,46 @@ elif page == "detail":
         st.markdown(f'<div class="card" style="display:flex;gap:12px;align-items:center;background:#dff3ef">'
                     f'{face}<div><b>슝슝이의 한마디!</b><br>{reasons} 지금 기분에 딱이에요! 💗</div></div>',
                     unsafe_allow_html=True)
+    place_extras(name)
     if name in locations:
         components.html(create_map(ss.result, locations[name])._repr_html_(), height=440)
+
+elif page == "favs":
+    nav("home")
+    st.markdown("## ⭐ 내 즐겨찾기")
+    favs = get_favs()
+    if not favs:
+        st.info("아직 저장한 장소가 없어요. 추천 결과의 '자세히 보기'에서 ☆ 버튼을 눌러 저장해 보세요.")
+        if st.button("추천 받으러 가기 ›", type="primary"):
+            ss.pick = []
+            go("mood")
+    else:
+        st.caption("이 주소를 북마크하면 즐겨찾기가 유지돼요.")
+        cols = st.columns(2)
+        for i, name in enumerate(favs):
+            with cols[i % 2]:
+                st.markdown(mini_card(name), unsafe_allow_html=True)
+                if st.button("보기 ›", key="fv" + name):
+                    ss.selected = name
+                    go("place")
+
+elif page == "place":
+    nav("favs")
+    name = ss.selected
+    row = next(x for x in places if x["장소"] == name)
+    L, R = st.columns(2)
+    with L:
+        if find_img(name):
+            st.image(find_img(name), use_container_width=True)
+        st.markdown(f'<div class="pname">{name}</div>{note_html(name)}', unsafe_allow_html=True)
+    with R:
+        st.markdown("**📊 공간 특성 (0~5점)**")
+        top = [f for f in sorted(columns, key=lambda f: -row[f]) if f not in ("실내", "야외")][:5]
+        bars({f: row[f] for f in top}, 5, "점")
+    place_extras(name)
+    if name in locations:
+        components.html(create_map(ss.result, locations[name])._repr_html_() if "result" in ss else
+                        create_map(pd.DataFrame(columns=["장소", "적합도"]), locations[name])._repr_html_(), height=440)
 
 elif page == "method":
     nav(ss.get("prev", "home"))
