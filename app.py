@@ -268,6 +268,15 @@ header,footer{visibility:hidden;}
 .qhead{font-weight:800;color:#1d3f55;font-size:1.02rem;margin:.2rem 0 .3rem}
 .qhead small{color:#7a93a0;font-weight:500;margin-left:4px}
 .stButton>button{font-size:.92rem}
+.phone{position:relative;width:100%;max-width:460px;margin:1rem auto 1.2rem;aspect-ratio:3/4;border-radius:34px;
+  box-shadow:0 10px 30px #1b9a9730;overflow:hidden;padding:2.2rem 2rem;box-sizing:border-box}
+.phone-top .sub{color:#2f5b73}
+.phone-title{font-size:2.1rem;font-weight:800;color:#1d3f55;line-height:1.2;margin:.2rem 0 .4rem}
+.phone-bubble{position:absolute;right:6%;top:44%;max-width:44%;background:#fff;border-radius:22px;padding:.8rem 1rem;
+  box-shadow:0 3px 10px #0001;font-size:1rem;line-height:1.45;color:#1d3f55}
+.phone-mascot{position:absolute;left:4%;bottom:6%;width:46%;filter:drop-shadow(0 6px 10px #0002)}
+.phone-mascot-emoji{position:absolute;left:8%;bottom:10%;font-size:6rem}
+
 .hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;
   min-height:400px;border-radius:28px;padding:2.2rem 2.4rem;margin:1rem 0 1.2rem;box-shadow:0 6px 24px #1b9a9722;overflow:hidden}
 .hero-text{flex:1;max-width:55%}
@@ -556,16 +565,16 @@ st.markdown(f"<style>.block-container{{max-width:{1100 if ss.page in ('top3', 'm
 page = ss.page
 
 if page == "home":
-    bg = find_img("home_web_bg")
+    bg = find_img("home_phone_bg") or find_img("home_web_bg")
     mp = find_img("mascot_home") or find_img("mascot")
-    bg_css = f"background:linear-gradient(90deg,#d6f0fbee 0,#d6f0fb00 55%),url({img_uri(bg)}) center/cover no-repeat;" if bg else "background:linear-gradient(135deg,#bfe3fb,#e4f6f3);"
-    mascot_html = f'<img src="{img_uri(mp)}" class="hero-mascot">' if mp else '<div class="mascot">🐴</div>'
+    bg_css = f"background:url({img_uri(bg)}) center/cover no-repeat;" if bg else "background:linear-gradient(180deg,#bfe3fb,#e4f6f3);"
+    mascot_html = f'<img src="{img_uri(mp)}" class="phone-mascot">' if mp else '<div class="phone-mascot-emoji">🐴</div>'
     st.markdown(
-        f'<div class="hero" style="{bg_css}">'
-        '<div class="hero-text"><div class="sub">숭실대학교</div>'
-        '<div class="hero-title">오늘 어디 가지? : SSU SPOT</div>'
-        '<div class="sub">슝슝이와 함께하는 숭실대 공간 추천 서비스!</div>'
-        '<div class="bubble tr" style="margin:1rem 0 0;display:inline-block">안녕!<br>오늘은 어떤 공간이 필요해?</div></div>'
+        f'<div class="phone" style="{bg_css}">'
+        '<div class="phone-top"><div class="sub">숭실대학교</div>'
+        '<div class="phone-title">오늘 어디 가지? : SSU SPOT</div>'
+        '<div class="sub">슝슝이와 함께하는<br>숭실대 공간 추천 서비스!</div></div>'
+        '<div class="phone-bubble">안녕!<br>오늘은 어떤 공간이 필요해?</div>'
         f'{mascot_html}</div>',
         unsafe_allow_html=True)
     b1, b2 = st.columns(2)
