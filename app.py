@@ -220,8 +220,7 @@ st.markdown("""
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
 html,body,.stApp,button,input,textarea{font-family:'Noto Sans KR',sans-serif;}
 .stApp{background:linear-gradient(180deg,#bfe3fb 0,#d3eef6 220px,#e4f6f3 430px,#f1fbf8 700px,#f1fbf8 100%);}
-.block-container{max-width:430px;margin:1.2rem auto;padding:1.4rem 1.1rem 3rem;background:#ffffffe6;border-radius:36px;box-shadow:0 12px 40px #1b6f8a33;}
-.block-container::before{content:"9:41";display:block;font-weight:700;font-size:.85rem;color:#1d3f55;margin:0 .3rem .6rem;}
+.block-container{max-width:760px;margin:0 auto;padding:2rem 1.5rem 3rem;}
 header,footer{visibility:hidden;}
 .title{font-size:2.4rem;font-weight:800;color:#1d3f55;line-height:1.25}
 .sub{color:#456a7a;margin-bottom:.4rem}
@@ -477,7 +476,7 @@ if ss.page == "home" and find_img("bg_home"):
                 unsafe_allow_html=True)
 
 
-st.markdown(f"<style>.block-container{{max-width:430px;}}</style>",
+st.markdown(f"<style>.block-container{{max-width:{1100 if ss.page in ('top3', 'map', 'detail', 'place') else 760}px;}}</style>",
             unsafe_allow_html=True)
 
 
@@ -508,10 +507,10 @@ elif page == "mood":
     mascot("오늘 무슨 일 있었어?<br>편하게 이야기해 줘!")
     st.markdown("**지금의 기분을 선택하거나, 직접 입력해 주세요!** (최대 2개)")
     ss.setdefault("pick", [])
-    cols = st.columns(2)
+    cols = st.columns(4)
     for i, e in enumerate(emotions):
         on = e in ss.pick
-        if cols[i % 2].button(f"{e} {emoji[e]}", key="em" + e, type="primary" if on else "secondary"):
+        if cols[i % 4].button(f"{e} {emoji[e]}", key="em" + e, type="primary" if on else "secondary"):
             if on:
                 ss.pick.remove(e)
             elif len(ss.pick) < 2:
@@ -582,10 +581,11 @@ elif page == "top3":
     st.markdown("### 🏆 추천 공간 TOP 3")
     cols = st.columns(3)
     for rank, (_, row) in enumerate(ss.result.iterrows(), 1):
-        st.markdown(place_card(row, rank), unsafe_allow_html=True)
-        if st.button("자세히 보기 ›", key=f"d{rank}"):
-            ss.selected = row["장소"]
-            go("detail")
+        with cols[rank - 1]:
+            st.markdown(place_card(row, rank, vertical=True), unsafe_allow_html=True)
+            if st.button("자세히 보기 ›", key=f"d{rank}"):
+                ss.selected = row["장소"]
+                go("detail")
     _, mid, _ = st.columns([1, 2, 1])
     with mid:
         st.markdown("**추천이 도움이 됐나요?**")
@@ -620,8 +620,7 @@ elif page == "detail":
     nav("top3")
     row = ss.result[ss.result["장소"] == ss.selected].iloc[0]
     name = row["장소"]
-    L = st.container()
-    R = st.container()
+    L, R = st.columns(2)
     with L:
         if find_img(name):
             st.image(find_img(name), use_container_width=True)
