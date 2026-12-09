@@ -268,6 +268,12 @@ header,footer{visibility:hidden;}
 .qhead{font-weight:800;color:#1d3f55;font-size:1.02rem;margin:.2rem 0 .3rem}
 .qhead small{color:#7a93a0;font-weight:500;margin-left:4px}
 .stButton>button{font-size:.92rem}
+.hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:400px;border-radius:28px;padding:2.2rem 2.4rem;margin:1rem 0 1.2rem;box-shadow:0 6px 24px #1b9a9722;overflow:hidden}
+.hero-text{flex:1;max-width:55%}
+.hero-title{font-size:2.6rem;font-weight:800;color:#1d3f55;line-height:1.2;white-space:nowrap;margin:.3rem 0}
+.hero-mascot{width:230px;flex:none;filter:drop-shadow(0 6px 10px #0002)}
+
 .stApp, .stApp p, .stApp label, .stApp button, .stApp input, .stApp textarea, .stApp h1, .stApp h2,
 .stApp h3, .stApp h4, .stApp li, .stApp small, .stApp [data-testid="stMarkdownContainer"] *,
 .stApp [data-testid="stWidgetLabel"] *, .stApp [data-testid="stSelectbox"] * {
@@ -536,7 +542,7 @@ def mini_card(name):
             f'<div class="chev">›</div></div>')
 
 
-if ss.page == "home" and find_img("bg_home"):
+if False:  # 기존 캠퍼스 배경 사진 제거
     st.markdown("<style>.stApp{background:linear-gradient(180deg,#bfe3fbcc 0,#e4f6f3ee 55%,#f1fbf8 100%),"
                 f"url({img_uri(find_img('bg_home'))}) center top/cover no-repeat;}}</style>",
                 unsafe_allow_html=True)
@@ -550,25 +556,28 @@ st.markdown(f"<style>.block-container{{max-width:{1100 if ss.page in ('top3', 'm
 page = ss.page
 
 if page == "home":
-    L, R = st.columns([3, 2])
-    with L:
-        st.markdown('<div class="sub" style="margin-top:2rem">숭실대학교</div><div class="title">오늘 어디 가지? : SSU SPOT</div>'
-                    '<div class="sub">슝슝이와 함께하는 숭실대 공간 추천 서비스!</div>'
-                    '<div class="bubble tr" style="margin:1rem 0 1.4rem">안녕!<br>오늘은 어떤 공간이 필요해?</div>',
-                    unsafe_allow_html=True)
-        if st.button("지금 시작하기 ›", type="primary"):
+    bg = find_img("home_web_bg")
+    mp = find_img("mascot_home") or find_img("mascot")
+    bg_css = f"background:linear-gradient(90deg,#d6f0fbee 0,#d6f0fb00 55%),url({img_uri(bg)}) center/cover no-repeat;" if bg else "background:linear-gradient(135deg,#bfe3fb,#e4f6f3);"
+    mascot_html = f'<img src="{img_uri(mp)}" class="hero-mascot">' if mp else '<div class="mascot">🐴</div>'
+    st.markdown(
+        f'<div class="hero" style="{bg_css}">'
+        '<div class="hero-text"><div class="sub">숭실대학교</div>'
+        '<div class="hero-title">오늘 어디 가지? : SSU SPOT</div>'
+        '<div class="sub">슝슝이와 함께하는 숭실대 공간 추천 서비스!</div>'
+        '<div class="bubble tr" style="margin:1rem 0 0;display:inline-block">안녕!<br>오늘은 어떤 공간이 필요해?</div></div>'
+        f'{mascot_html}</div>',
+        unsafe_allow_html=True)
+    b1, b2 = st.columns(2)
+    with b1:
+        if st.button("지금 시작하기 ›", type="primary", use_container_width=True):
             ss.pick = []
             go("mood")
-        if st.button("🗺️ 숭실대 지도 보기"):
+    with b2:
+        if st.button("🗺️ 숭실대 지도 보기", use_container_width=True):
             ss.selected = None
             ss.setdefault("result", None)
             go("map")
-    with R:
-        p = find_img("mascot_home") or find_img("mascot")
-        if p:
-            st.image(p, use_container_width=True)
-        else:
-            st.markdown('<div class="mascot">🐴</div>', unsafe_allow_html=True)
 
 elif page == "mood":
     nav("home")
