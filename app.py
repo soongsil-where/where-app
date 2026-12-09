@@ -552,7 +552,7 @@ page = ss.page
 if page == "home":
     L, R = st.columns([3, 2])
     with L:
-        st.markdown('<div class="sub" style="margin-top:2rem">숭실대학교</div><div class="title">오늘 어디 가지?</div>'
+        st.markdown('<div class="sub" style="margin-top:2rem">숭실대학교</div><div class="title">오늘 어디 가지? : SSU SPOT</div>'
                     '<div class="sub">슝슝이와 함께하는 숭실대 공간 추천 서비스!</div>'
                     '<div class="bubble tr" style="margin:1rem 0 1.4rem">안녕!<br>오늘은 어떤 공간이 필요해?</div>',
                     unsafe_allow_html=True)
