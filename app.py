@@ -718,15 +718,15 @@ elif page == "detail":
             st.image(find_img(name), use_container_width=True)
         st.markdown(f'<div class="pname">{name}</div><div class="pscore" style="font-size:2.3rem">'
                     f'{row["적합도"]}점</div>{tags_html(row)}{note_html(name)}', unsafe_allow_html=True)
+    with R:
+        st.markdown("**📊 추천 점수 기여도**")
+        bars(dict(list(get_contributions(row, ss.weights).items())[:5]), 30, "점")
         reasons = ", ".join(get_reasons(row, ss.weights)) or "선택 조건을 종합해서 골랐어요"
         mp = find_img("mascot_detail") or find_img("mascot")
         face = f'<img src="{img_uri(mp)}" style="width:70px;flex:none">' if mp else "🐴"
         st.markdown(f'<div class="card" style="display:flex;gap:12px;align-items:center;background:#dff3ef">'
                     f'{face}<div><b>슝슝이의 한마디!</b><br>{reasons} 지금 기분에 딱이에요! 💗</div></div>',
                     unsafe_allow_html=True)
-    with R:
-        st.markdown("**📊 추천 점수 기여도**")
-        bars(dict(list(get_contributions(row, ss.weights).items())[:5]), 30, "점")
     place_extras(name)
     if name in locations:
         components.html(create_map(ss.result, locations[name])._repr_html_(), height=440)
