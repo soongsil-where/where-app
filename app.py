@@ -319,6 +319,39 @@ def bars(data, maxv, unit):
     st.markdown(f'<div class="card">{html}</div>', unsafe_allow_html=True)
 
 
+def radar_svg(labels, v1, v2=None):
+    """오각형 레이더 차트 (팀 디자인). v1=나의 요구, v2=장소 점수(선택)"""
+    import math
+    n, cx, cy, R = len(labels), 150, 128, 84
+    def pt(i, r):
+        a = -math.pi / 2 + i * 2 * math.pi / n
+        return cx + r * math.cos(a), cy + r * math.sin(a)
+    def poly(v):
+        return " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(i, R * val / 5) for i, val in enumerate(v)))
+    g = ""
+    for lv in range(1, 6):
+        ring = " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(i, R * lv / 5) for i in range(n)))
+        g += f'<polygon points="{ring}" fill="none" stroke="#bcd9d6"/>'
+    for i in range(n):
+        x, y = pt(i, R)
+        g += f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="#bcd9d6"/>'
+    g += f'<polygon points="{poly(v1)}" fill="#2aa79f55" stroke="#1b8f8c" stroke-width="2.5"/>'
+    if v2:
+        g += f'<polygon points="{poly(v2)}" fill="#f0a63a44" stroke="#e8912a" stroke-width="2.5"/>'
+    for i, t in enumerate(labels):
+        x, y = pt(i, R + 17)
+        g += (f'<text x="{x:.1f}" y="{y + 4:.1f}" text-anchor="middle" font-size="12" '
+              f'font-weight="700" fill="#1d3f55">{t}</text>')
+    return f'<svg viewBox="0 0 300 256" role="img" aria-label="오각형 다이어그램">{g}</svg>'
+
+
+def radar_card(title, labels, v1, v2=None, legend=False):
+    note = ('<div class="sub" style="text-align:center">🟢 내가 원하는 특성 · 🟠 이 장소 점수</div>'
+            if legend else "")
+    st.markdown(f'<div class="card"><b>🔷 {title}</b>{radar_svg(labels, v1, v2)}{note}</div>',
+                unsafe_allow_html=True)
+
+
 def nav(back):
     c1, _, c3 = st.columns([1, 4, 1])
     if c1.button("‹", key="back_" + ss.page):
@@ -365,16 +398,6 @@ REV_PATH = os.path.join(BASE, "reviews.csv")
 REV_COLS = ["시각", "장소", "별점", "혼잡도", "한줄평"]
 CROWD = ["한적해요", "보통이에요", "붐벼요"]
 all_names = [p["장소"] for p in places]
-neg_msgs = {
-    "슬픔": "마음이 좀 무거웠구나. 괜찮아, 천천히 쉬어가도 돼. 슝슝이가 조용한 곳 찾아줄게!",
-    "화남": "많이 답답했겠다. 잠깐 걸으면서 숨 한번 크게 쉬어보자!",
-    "쓸쓸함": "혼자인 것 같을 땐 슝슝이가 옆에 있을게. 마음 편한 곳으로 가보자!",
-    "피곤함": "오늘도 고생 많았어. 잠깐 쉬어가도 괜찮아.",
-    "불안함": "괜찮아, 천천히 숨 쉬어봐. 조용한 곳에서 마음을 가라앉혀 보자.",
-    "무기력함": "아무것도 하기 싫은 날도 있어. 바람만 쐬어도 충분해!",
-}
-
-
 def load_reviews(name):
     try:
         df = pd.read_csv(REV_PATH, header=None, names=REV_COLS, encoding="utf-8-sig")
@@ -458,18 +481,6 @@ def mini_card(name):
             f'<div class="chev">›</div></div>')
 
 
-def cheer_box(emotions_sel):
-    """부정적인 감정을 골랐을 때 슝슝이가 건네는 한마디"""
-    msgs = [neg_msgs[e] for e in emotions_sel if e in neg_msgs]
-    if not msgs:
-        return
-    p = find_img("mascot_cheer") or find_img("mascot")
-    face = f'<img src="{img_uri(p)}" style="width:100px;flex:none">' if p else '<div style="font-size:3rem">🐴</div>'
-    st.markdown(f'<div style="display:flex;align-items:center;gap:14px;margin:.6rem 0">'
-                f'<div class="bubble tr" style="flex:1">{"<br><br>".join(msgs)}</div>{face}</div>',
-                unsafe_allow_html=True)
-
-
 if ss.page == "home" and find_img("bg_home"):
     st.markdown("<style>.stApp{background:linear-gradient(180deg,#bfe3fbcc 0,#e4f6f3ee 55%,#f1fbf8 100%),"
                 f"url({img_uri(find_img('bg_home'))}) center top/cover no-repeat;}}</style>",
@@ -516,7 +527,6 @@ elif page == "mood":
             elif len(ss.pick) < 2:
                 ss.pick.append(e)
             st.rerun()
-    cheer_box(ss.pick)
     text = st.text_area("직접 입력", placeholder="지금 기분을 자유롭게 적어보세요!", height=80,
                         label_visibility="collapsed")
     if st.button("다음 ›", type="primary"):
@@ -561,10 +571,12 @@ elif page == "analysis":
     conds = [ss.activity, ss.companion] + ss.mood_sel + [ss.placement, ss.slot, ss.season]
     st.markdown(f'<div class="card"><b>✨ AI 감정 분석 결과</b><br>현재 감정 {chip(ss.emotions)}<br>'
                 f'공간 욕구 {chip(needs)}<br>선택 조건 {chip(conds)}</div>', unsafe_allow_html=True)
-    cheer_box(ss.emotions)
     st.markdown("**공간 요구 특성 (0~5점)**")
     top = max(ss.weights.values())
-    bars({k: round(v / top * 5, 1) for k, v in sorted(ss.weights.items(), key=lambda x: -x[1])}, 5, "점")
+    req = {k: round(v / top * 5, 1) for k, v in sorted(ss.weights.items(), key=lambda x: -x[1])}
+    bars(req, 5, "점")
+    keys5 = list(req)[:5]
+    radar_card("공간 요구 특성 오각형", keys5, [req[k] for k in keys5])
     for e in ss.emotions:
         st.caption(ai_messages[e])
     if ss.slot == "점심" or ss.season == "시험기간":
@@ -579,13 +591,11 @@ elif page == "top3":
     nav("analysis")
     mascot("여기 어때?<br>네 마음에 잘 맞을 것 같아!")
     st.markdown("### 🏆 추천 공간 TOP 3")
-    cols = st.columns(3)
     for rank, (_, row) in enumerate(ss.result.iterrows(), 1):
-        with cols[rank - 1]:
-            st.markdown(place_card(row, rank, vertical=True), unsafe_allow_html=True)
-            if st.button("자세히 보기 ›", key=f"d{rank}"):
-                ss.selected = row["장소"]
-                go("detail")
+        st.markdown(place_card(row, rank), unsafe_allow_html=True)
+        if st.button("자세히 보기 ›", key=f"d{rank}"):
+            ss.selected = row["장소"]
+            go("detail")
     _, mid, _ = st.columns([1, 2, 1])
     with mid:
         st.markdown("**추천이 도움이 됐나요?**")
@@ -614,7 +624,13 @@ elif page == "map":
     mascot("지도로도 확인해볼까?")
     st.markdown("**📍 캠퍼스 지도** (회색: 전체 장소 / 색깔 별: 추천 TOP 3)")
     components.html(create_map(ss.result)._repr_html_(), height=440)
-    st.markdown(place_card(ss.result.iloc[0], 1), unsafe_allow_html=True)
+    top = ss.result.iloc[0]
+    st.markdown(place_card(top, 1), unsafe_allow_html=True)
+    if top["장소"] in locations:
+        lat, lon = locations[top["장소"]]
+        st.link_button("📍 이 장소로 가기 ›",
+                       f"https://www.google.com/maps/dir/?api=1&destination={lat},{lon}&travelmode=walking",
+                       type="primary")
 
 elif page == "detail":
     nav("top3")
@@ -629,6 +645,10 @@ elif page == "detail":
     with R:
         st.markdown("**📊 추천 점수 기여도**")
         bars(dict(list(get_contributions(row, ss.weights).items())[:5]), 30, "점")
+        keys5 = sorted(ss.weights, key=lambda k: -ss.weights[k])[:5]
+        top_w = max(ss.weights.values())
+        radar_card("나의 요구 vs 이 장소", keys5, [round(ss.weights[k] / top_w * 5, 1) for k in keys5],
+                   [row[k] for k in keys5], legend=True)
         reasons = ", ".join(get_reasons(row, ss.weights)) or "선택 조건을 종합해서 골랐어요"
         mp = find_img("mascot_detail") or find_img("mascot")
         face = f'<img src="{img_uri(mp)}" style="width:70px;flex:none">' if mp else "🐴"
