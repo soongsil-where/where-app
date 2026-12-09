@@ -657,6 +657,11 @@ elif page == "top3":
         if st.button("자세히 보기 ›", key=f"d{rank}"):
             ss.selected = row["장소"]
             go("detail")
+    top_row = ss.result.iloc[0]
+    keys5 = sorted(ss.weights, key=lambda k: -ss.weights[k])[:5]
+    top_w = max(ss.weights.values())
+    radar_card("나의 요구 vs 1위 장소", keys5, [round(ss.weights[k] / top_w * 5, 1) for k in keys5],
+               [top_row[k] for k in keys5], legend=True)
     _, mid, _ = st.columns([1, 2, 1])
     with mid:
         st.markdown("**추천이 도움이 됐나요?**")
@@ -701,6 +706,11 @@ elif page == "detail":
     if ss.get("result") is None or ss.get("selected") not in list(ss.result["장소"]):
         go("home")
     row = ss.result[ss.result["장소"] == ss.selected].iloc[0]
+    if row["장소"] in locations:
+        lat, lon = locations[row["장소"]]
+        # origin 생략 시 구글맵이 현재 위치를 출발지로 사용
+        st.link_button("길찾기", f"https://www.google.com/maps/dir/?api=1&destination={lat},{lon}&travelmode=walking",
+                       type="primary", use_container_width=True)
     name = row["장소"]
     L, R = st.columns(2)
     with L:
