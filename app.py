@@ -237,7 +237,7 @@ header,footer{visibility:hidden;}
 .pcard.v .chev{display:none}
 .chev{align-self:center;flex:none;width:28px;height:28px;border-radius:50%;background:#eef3f3;color:#889;
   display:flex;align-items:center;justify-content:center;font-size:1.1rem}
-.mascot{font-size:4.5rem;text-align:center}
+.mascot{font-size:7rem;text-align:center}
 .card{background:#ffffffee;border-radius:22px;padding:1rem 1.1rem;box-shadow:0 3px 14px #1b9a9720;margin:.6rem 0}
 .chip{display:inline-block;background:#dff3f1;color:#157b79;border-radius:999px;padding:2px 12px;
   margin:3px 4px 3px 0;font-size:.85rem;font-weight:600}
@@ -289,8 +289,8 @@ ss.setdefault("page", "home")
 BASE = os.path.dirname(os.path.abspath(__file__))
 
 # ★ 슝슝이 크기 설정: 캐릭터 쪽 숫자가 클수록 커져요
-MASCOT_COLS = [3, 1]   # 일반 화면 [말풍선, 캐릭터]
-HOME_COLS = [5, 3]     # 시작 화면 [캐릭터, 말풍선]
+MASCOT_COLS = [2, 1]   # 일반 화면 [말풍선, 캐릭터]
+HOME_COLS = [3, 3]     # 시작 화면 [캐릭터, 말풍선]
 
 
 def find_img(name):
@@ -723,7 +723,7 @@ elif page == "detail":
         bars(dict(list(get_contributions(row, ss.weights).items())[:5]), 30, "점")
         reasons = ", ".join(get_reasons(row, ss.weights)) or "선택 조건을 종합해서 골랐어요"
         mp = find_img("mascot_detail") or find_img("mascot")
-        face = f'<img src="{img_uri(mp)}" style="width:70px;flex:none">' if mp else "🐴"
+        face = f'<img src="{img_uri(mp)}" style="width:180px;flex:none">' if mp else "🐴"
         st.markdown(f'<div class="card" style="display:flex;gap:12px;align-items:center;background:#dff3ef">'
                     f'{face}<div><b>슝슝이의 한마디!</b><br>{reasons} 지금 기분에 딱이에요! 💗</div></div>',
                     unsafe_allow_html=True)
