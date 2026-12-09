@@ -587,6 +587,8 @@ if page == "home":
             ss.selected = None
             ss.setdefault("result", None)
             go("map")
+    if st.button("⭐ 즐겨찾기 보기", use_container_width=True):
+        go("favs")
 
 elif page == "mood":
     nav("home")
