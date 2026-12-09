@@ -268,7 +268,20 @@ header,footer{visibility:hidden;}
 .qhead{font-weight:800;color:#1d3f55;font-size:1.02rem;margin:.2rem 0 .3rem}
 .qhead small{color:#7a93a0;font-weight:500;margin-left:4px}
 .stButton>button{font-size:.92rem}
+.stApp, .stApp p, .stApp label, .stApp button, .stApp input, .stApp textarea, .stApp h1, .stApp h2,
+.stApp h3, .stApp h4, .stApp li, .stApp small, .stApp [data-testid="stMarkdownContainer"] *,
+.stApp [data-testid="stWidgetLabel"] *, .stApp [data-testid="stSelectbox"] * {
+  font-family:'Noto Sans KR',sans-serif !important;}
 </style>""", unsafe_allow_html=True)
+
+components.html("""<script>
+const d = window.parent.document;
+if (!d.getElementById("noto-kr")) {
+  const l = d.createElement("link"); l.id = "noto-kr"; l.rel = "stylesheet";
+  l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap";
+  d.head.appendChild(l);
+}
+</script>""", height=0)
 
 ss = st.session_state
 ss.setdefault("page", "home")
@@ -623,6 +636,8 @@ elif page == "analysis":
 
 elif page == "top3":
     nav("analysis")
+    if ss.get("result") is None:
+        go("home")
     mascot("여기 어때?<br>네 마음에 잘 맞을 것 같아!")
     st.markdown("### 🏆 추천 공간 TOP 3")
     for rank, (_, row) in enumerate(ss.result.iterrows(), 1):
@@ -654,7 +669,7 @@ elif page == "top3":
             go("map")
 
 elif page == "map":
-    nav("top3")
+    nav("top3" if ss.get("result") is not None else "home")
     mascot("지도로도 확인해볼까?")
     st.markdown("**📍 캠퍼스 지도** (회색: 전체 장소 / 색깔 별: 추천 TOP 3)")
     if ss.get("result") is None:
@@ -671,6 +686,8 @@ elif page == "map":
 
 elif page == "detail":
     nav("top3")
+    if ss.get("result") is None or ss.get("selected") not in list(ss.result["장소"]):
+        go("home")
     row = ss.result[ss.result["장소"] == ss.selected].iloc[0]
     name = row["장소"]
     L, R = st.columns(2)
@@ -730,7 +747,7 @@ elif page == "place":
         bars({f: row[f] for f in top}, 5, "점")
     place_extras(name)
     if name in locations:
-        components.html(create_map(ss.result, locations[name])._repr_html_() if "result" in ss else
+        components.html(create_map(ss.result, locations[name])._repr_html_() if ss.get("result") is not None else
                         create_map(pd.DataFrame(columns=["장소", "적합도"]), locations[name])._repr_html_(), height=440)
 
 elif page == "method":
