@@ -220,9 +220,9 @@ st.markdown("""
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
 html,body,.stApp,button,input,textarea{font-family:'Noto Sans KR',sans-serif;}
 .stApp{background:linear-gradient(180deg,#bfe3fb 0,#d3eef6 220px,#e4f6f3 430px,#f1fbf8 700px,#f1fbf8 100%);}
-.block-container{max-width:760px;margin:0 auto;padding:2rem 1.5rem 3rem;}
+.block-container{max-width:960px;margin:0 auto;padding:2rem 1.5rem 3rem;}
 header,footer{visibility:hidden;}
-.title{font-size:2.4rem;font-weight:800;color:#1d3f55;line-height:1.25}
+.title{font-size:2.4rem;font-weight:800;color:#1d3f55;line-height:1.25;white-space:nowrap}
 .sub{color:#456a7a;margin-bottom:.4rem}
 .bubble{position:relative;background:#fff;border-radius:22px;padding:.8rem 1rem;box-shadow:0 3px 10px #0001;
   color:#234;font-weight:500;line-height:1.45}
