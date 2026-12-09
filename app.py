@@ -219,7 +219,7 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
 html,body,.stApp,button,input,textarea{font-family:'Noto Sans KR',sans-serif;}
-.stApp{background:linear-gradient(180deg,#bfe3fb 0,#d3eef6 220px,#e4f6f3 430px,#f1fbf8 700px,#f1fbf8 100%);}
+.stApp{background:radial-gradient(ellipse 60% 22% at 18% 6%,#ffffffb3 0,transparent 70%),radial-gradient(ellipse 50% 20% at 88% 14%,#ffffff9e 0,transparent 70%),radial-gradient(circle 260px at 92% 42%,#9fe0d8 0,transparent 70%),radial-gradient(circle 220px at 6% 58%,#b8e6f7 0,transparent 70%),radial-gradient(ellipse 70% 18% at 50% 96%,#ffffffa6 0,transparent 70%),linear-gradient(180deg,#a9d9f5 0,#c6e9f5 240px,#d8f2ee 480px,#e9faf6 760px,#eefbf7 100%);background-attachment:fixed;}
 .block-container{max-width:960px;margin:0 auto;padding:2rem 1.5rem 3rem;}
 header,footer{visibility:hidden;}
 .title{font-size:2.4rem;font-weight:800;color:#1d3f55;line-height:1.25;white-space:nowrap}
@@ -706,11 +706,6 @@ elif page == "detail":
     if ss.get("result") is None or ss.get("selected") not in list(ss.result["장소"]):
         go("home")
     row = ss.result[ss.result["장소"] == ss.selected].iloc[0]
-    if row["장소"] in locations:
-        lat, lon = locations[row["장소"]]
-        # origin 생략 시 구글맵이 현재 위치를 출발지로 사용
-        st.link_button("길찾기", f"https://www.google.com/maps/dir/?api=1&destination={lat},{lon}&travelmode=walking",
-                       type="primary", use_container_width=True)
     name = row["장소"]
     L, R = st.columns(2)
     with L:
