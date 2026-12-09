@@ -219,10 +219,10 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
 html,body,.stApp,button,input,textarea{font-family:'Noto Sans KR',sans-serif;}
-.stApp{background:linear-gradient(180deg,#bfe3fb 0,#d3eef6 220px,#e4f6f3 430px,#f1fbf8 700px,#f1fbf8 100%);}
-.block-container{max-width:760px;margin:0 auto;padding:2rem 1.5rem 3rem;}
+.stApp{background:radial-gradient(ellipse 60% 22% at 18% 6%,#ffffffb3 0,transparent 70%),radial-gradient(ellipse 50% 20% at 88% 14%,#ffffff9e 0,transparent 70%),radial-gradient(circle 260px at 92% 42%,#9fe0d8 0,transparent 70%),radial-gradient(circle 220px at 6% 58%,#b8e6f7 0,transparent 70%),radial-gradient(ellipse 70% 18% at 50% 96%,#ffffffa6 0,transparent 70%),linear-gradient(180deg,#a9d9f5 0,#c6e9f5 240px,#d8f2ee 480px,#e9faf6 760px,#eefbf7 100%);background-attachment:fixed;}
+.block-container{max-width:960px;margin:0 auto;padding:2rem 1.5rem 3rem;}
 header,footer{visibility:hidden;}
-.title{font-size:2.4rem;font-weight:800;color:#1d3f55;line-height:1.25}
+.title{font-size:2.4rem;font-weight:800;color:#1d3f55;line-height:1.25;white-space:nowrap}
 .sub{color:#456a7a;margin-bottom:.4rem}
 .bubble{position:relative;background:#fff;border-radius:22px;padding:.8rem 1rem;box-shadow:0 3px 10px #0001;
   color:#234;font-weight:500;line-height:1.45}
@@ -237,7 +237,7 @@ header,footer{visibility:hidden;}
 .pcard.v .chev{display:none}
 .chev{align-self:center;flex:none;width:28px;height:28px;border-radius:50%;background:#eef3f3;color:#889;
   display:flex;align-items:center;justify-content:center;font-size:1.1rem}
-.mascot{font-size:4.5rem;text-align:center}
+.mascot{font-size:7rem;text-align:center}
 .card{background:#ffffffee;border-radius:22px;padding:1rem 1.1rem;box-shadow:0 3px 14px #1b9a9720;margin:.6rem 0}
 .chip{display:inline-block;background:#dff3f1;color:#157b79;border-radius:999px;padding:2px 12px;
   margin:3px 4px 3px 0;font-size:.85rem;font-weight:600}
@@ -263,7 +263,40 @@ header,footer{visibility:hidden;}
 .stButton>button[kind="primary"],.stButton button[data-testid="stBaseButton-primary"]{
   background:#1b8f8c;color:#fff;border:none;min-height:3.3rem;padding:.8rem 1.4rem;
   box-shadow:0 4px 12px #1b8f8c55}
+[data-testid="stVerticalBlockBorderWrapper"]{background:#ffffffe6;border-radius:22px;
+  box-shadow:0 3px 14px #1b9a9720;border:none!important;padding:.4rem .6rem}
+.qhead{font-weight:800;color:#1d3f55;font-size:1.02rem;margin:.2rem 0 .3rem}
+.qhead small{color:#7a93a0;font-weight:500;margin-left:4px}
+.stButton>button{font-size:.92rem}
+.phone{position:relative;width:100%;max-width:460px;margin:1rem auto 1.2rem;aspect-ratio:3/4;border-radius:34px;
+  box-shadow:0 10px 30px #1b9a9730;overflow:hidden;padding:2.2rem 2rem;box-sizing:border-box}
+.phone-top .sub{color:#2f5b73}
+.phone-title{font-size:2.1rem;font-weight:800;color:#1d3f55;line-height:1.2;margin:.2rem 0 .4rem}
+.phone-bubble{position:absolute;right:6%;top:44%;max-width:44%;background:#fff;border-radius:22px;padding:.8rem 1rem;
+  box-shadow:0 3px 10px #0001;font-size:1rem;line-height:1.45;color:#1d3f55}
+.phone-mascot{position:absolute;left:4%;bottom:6%;width:46%;filter:drop-shadow(0 6px 10px #0002)}
+.phone-mascot-emoji{position:absolute;left:8%;bottom:10%;font-size:6rem}
+
+.hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:400px;border-radius:28px;padding:2.2rem 2.4rem;margin:1rem 0 1.2rem;box-shadow:0 6px 24px #1b9a9722;overflow:hidden}
+.hero-text{flex:1;max-width:55%}
+.hero-title{font-size:2.6rem;font-weight:800;color:#1d3f55;line-height:1.2;white-space:nowrap;margin:.3rem 0}
+.hero-mascot{width:230px;flex:none;filter:drop-shadow(0 6px 10px #0002)}
+
+.stApp, .stApp p, .stApp label, .stApp button, .stApp input, .stApp textarea, .stApp h1, .stApp h2,
+.stApp h3, .stApp h4, .stApp li, .stApp small, .stApp [data-testid="stMarkdownContainer"] *,
+.stApp [data-testid="stWidgetLabel"] *, .stApp [data-testid="stSelectbox"] * {
+  font-family:'Noto Sans KR',sans-serif !important;}
 </style>""", unsafe_allow_html=True)
+
+components.html("""<script>
+const d = window.parent.document;
+if (!d.getElementById("noto-kr")) {
+  const l = d.createElement("link"); l.id = "noto-kr"; l.rel = "stylesheet";
+  l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap";
+  d.head.appendChild(l);
+}
+</script>""", height=0)
 
 ss = st.session_state
 ss.setdefault("page", "home")
@@ -271,8 +304,8 @@ ss.setdefault("page", "home")
 BASE = os.path.dirname(os.path.abspath(__file__))
 
 # ★ 슝슝이 크기 설정: 캐릭터 쪽 숫자가 클수록 커져요
-MASCOT_COLS = [3, 1]   # 일반 화면 [말풍선, 캐릭터]
-HOME_COLS = [5, 3]     # 시작 화면 [캐릭터, 말풍선]
+MASCOT_COLS = [2, 1]   # 일반 화면 [말풍선, 캐릭터]
+HOME_COLS = [3, 3]     # 시작 화면 [캐릭터, 말풍선]
 
 
 def find_img(name):
@@ -317,6 +350,76 @@ def bars(data, maxv, unit):
                  f'<div class="bar-bg"><div class="bar-fg" style="width:{min(v / maxv, 1) * 100:.0f}%">'
                  f'</div></div><span class="bar-val">{v:g}{unit}</span></div>')
     st.markdown(f'<div class="card">{html}</div>', unsafe_allow_html=True)
+
+
+def radar_svg(labels, v1, v2=None):
+    """오각형 레이더 차트 (팀 디자인). v1=나의 요구, v2=장소 점수(선택)"""
+    import math
+    n, cx, cy, R = len(labels), 150, 128, 84
+    def pt(i, r):
+        a = -math.pi / 2 + i * 2 * math.pi / n
+        return cx + r * math.cos(a), cy + r * math.sin(a)
+    def poly(v):
+        return " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(i, R * val / 5) for i, val in enumerate(v)))
+    g = ""
+    for lv in range(1, 6):
+        ring = " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(i, R * lv / 5) for i in range(n)))
+        g += f'<polygon points="{ring}" fill="none" stroke="#bcd9d6"/>'
+    for i in range(n):
+        x, y = pt(i, R)
+        g += f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="#bcd9d6"/>'
+    g += f'<polygon points="{poly(v1)}" fill="#2aa79f55" stroke="#1b8f8c" stroke-width="2.5"/>'
+    if v2:
+        g += f'<polygon points="{poly(v2)}" fill="#f0a63a44" stroke="#e8912a" stroke-width="2.5"/>'
+    for i, t in enumerate(labels):
+        x, y = pt(i, R + 17)
+        g += (f'<text x="{x:.1f}" y="{y + 4:.1f}" text-anchor="middle" font-size="12" '
+              f'font-weight="700" fill="#1d3f55">{t}</text>')
+    return f'<svg viewBox="0 0 300 256" role="img" aria-label="오각형 다이어그램">{g}</svg>'
+
+
+def radar_card(title, labels, v1, v2=None, legend=False):
+    note = ('<div class="sub" style="text-align:center">🟢 내가 원하는 특성 · 🟠 이 장소 점수</div>'
+            if legend else "")
+    st.markdown(f'<div class="card"><b>🔷 {title}</b>{radar_svg(labels, v1, v2)}{note}</div>',
+                unsafe_allow_html=True)
+
+
+# 선택지 앞에 붙는 이모티콘 (값은 그대로, 버튼 글자에만 표시)
+ICONS = {
+    "공부": "📚", "팀플·대화": "💬", "쉬기·멍때리기": "☁️", "식사·간식": "🍜", "산책": "🌳",
+    "혼자": "😊", "친구와": "🧑‍🤝‍🧑", "여럿이(팀)": "👥",
+    "조용한": "🤫", "한적한": "🍃", "자연과 가까운": "🌿", "탁 트인": "🌤️", "아늑한": "🛋️", "활기찬": "✨",
+    "상관없음": "🔀", "실내": "🏢", "야외": "🏞️",
+    "오전": "🌅", "점심": "🍱", "오후": "☀️", "저녁": "🌙", "수업 전후": "📖",
+    "평소": "📅", "시험기간": "📝",
+}
+
+
+def pick_grid(no, label, options, key, multi=False, cols=2, maxn=None, note=""):
+    """흰 카드 안에 선택지 버튼을 그리드로 배치. 선택된 항목은 강조 색"""
+    ss.setdefault(key, [] if multi else None)
+    with st.container(border=True):
+        st.markdown(f'<div class="qhead">{no} {label}{f"<small>{note}</small>" if note else ""}</div>',
+                    unsafe_allow_html=True)
+        opts = list(options)
+        for i in range(0, len(opts), cols):
+            row = st.columns(cols)
+            for j, opt in enumerate(opts[i:i + cols]):
+                on = (opt in ss[key]) if multi else (ss[key] == opt)
+                text = f"{ICONS.get(opt, '')} {opt}".strip()
+                if row[j].button(text, key=f"{key}_{opt}", use_container_width=True,
+                                 type="primary" if on else "secondary"):
+                    if multi:
+                        if on:
+                            ss[key].remove(opt)
+                        elif maxn is None or len(ss[key]) < maxn:
+                            ss[key].append(opt)
+                        if not ss[key]:
+                            ss[key] = [opt] if False else ss[key]
+                    else:
+                        ss[key] = opt
+                    st.rerun()
 
 
 def nav(back):
@@ -365,16 +468,6 @@ REV_PATH = os.path.join(BASE, "reviews.csv")
 REV_COLS = ["시각", "장소", "별점", "혼잡도", "한줄평"]
 CROWD = ["한적해요", "보통이에요", "붐벼요"]
 all_names = [p["장소"] for p in places]
-neg_msgs = {
-    "슬픔": "마음이 좀 무거웠구나. 괜찮아, 천천히 쉬어가도 돼. 슝슝이가 조용한 곳 찾아줄게!",
-    "화남": "많이 답답했겠다. 잠깐 걸으면서 숨 한번 크게 쉬어보자!",
-    "쓸쓸함": "혼자인 것 같을 땐 슝슝이가 옆에 있을게. 마음 편한 곳으로 가보자!",
-    "피곤함": "오늘도 고생 많았어. 잠깐 쉬어가도 괜찮아.",
-    "불안함": "괜찮아, 천천히 숨 쉬어봐. 조용한 곳에서 마음을 가라앉혀 보자.",
-    "무기력함": "아무것도 하기 싫은 날도 있어. 바람만 쐬어도 충분해!",
-}
-
-
 def load_reviews(name):
     try:
         df = pd.read_csv(REV_PATH, header=None, names=REV_COLS, encoding="utf-8-sig")
@@ -458,19 +551,7 @@ def mini_card(name):
             f'<div class="chev">›</div></div>')
 
 
-def cheer_box(emotions_sel):
-    """부정적인 감정을 골랐을 때 슝슝이가 건네는 한마디"""
-    msgs = [neg_msgs[e] for e in emotions_sel if e in neg_msgs]
-    if not msgs:
-        return
-    p = find_img("mascot_cheer") or find_img("mascot")
-    face = f'<img src="{img_uri(p)}" style="width:100px;flex:none">' if p else '<div style="font-size:3rem">🐴</div>'
-    st.markdown(f'<div style="display:flex;align-items:center;gap:14px;margin:.6rem 0">'
-                f'<div class="bubble tr" style="flex:1">{"<br><br>".join(msgs)}</div>{face}</div>',
-                unsafe_allow_html=True)
-
-
-if ss.page == "home" and find_img("bg_home"):
+if False:  # 기존 캠퍼스 배경 사진 제거
     st.markdown("<style>.stApp{background:linear-gradient(180deg,#bfe3fbcc 0,#e4f6f3ee 55%,#f1fbf8 100%),"
                 f"url({img_uri(find_img('bg_home'))}) center top/cover no-repeat;}}</style>",
                 unsafe_allow_html=True)
@@ -484,23 +565,28 @@ st.markdown(f"<style>.block-container{{max-width:{1100 if ss.page in ('top3', 'm
 page = ss.page
 
 if page == "home":
-    L, R = st.columns([3, 2])
-    with L:
-        st.markdown('<div class="sub" style="margin-top:2rem">숭실대학교</div><div class="title">오늘 어디 가지?</div>'
-                    '<div class="sub">슝슝이와 함께하는 숭실대 공간 추천 서비스!</div>'
-                    '<div class="bubble tr" style="margin:1rem 0 1.4rem">안녕!<br>오늘은 어떤 공간이 필요해?</div>',
-                    unsafe_allow_html=True)
-        if st.button("지금 시작하기 ›", type="primary"):
+    bg = find_img("home_phone_bg") or find_img("home_web_bg")
+    mp = find_img("mascot_home") or find_img("mascot")
+    bg_css = f"background:url({img_uri(bg)}) center/cover no-repeat;" if bg else "background:linear-gradient(180deg,#bfe3fb,#e4f6f3);"
+    mascot_html = f'<img src="{img_uri(mp)}" class="phone-mascot">' if mp else '<div class="phone-mascot-emoji">🐴</div>'
+    st.markdown(
+        f'<div class="phone" style="{bg_css}">'
+        '<div class="phone-top"><div class="sub">숭실대학교</div>'
+        '<div class="phone-title">오늘 어디 가지? : SSU SPOT</div>'
+        '<div class="sub">슝슝이와 함께하는<br>숭실대 공간 추천 서비스!</div></div>'
+        '<div class="phone-bubble">안녕!<br>오늘은 어떤 공간이 필요해?</div>'
+        f'{mascot_html}</div>',
+        unsafe_allow_html=True)
+    b1, b2 = st.columns(2)
+    with b1:
+        if st.button("지금 시작하기 ›", type="primary", use_container_width=True):
             ss.pick = []
             go("mood")
-        if st.button(f"⭐ 즐겨찾기 보기 ({len(get_favs())})"):
-            go("favs")
-    with R:
-        p = find_img("mascot_home") or find_img("mascot")
-        if p:
-            st.image(p, use_container_width=True)
-        else:
-            st.markdown('<div class="mascot">🐴</div>', unsafe_allow_html=True)
+    with b2:
+        if st.button("🗺️ 숭실대 지도 보기", use_container_width=True):
+            ss.selected = None
+            ss.setdefault("result", None)
+            go("map")
 
 elif page == "mood":
     nav("home")
@@ -516,7 +602,6 @@ elif page == "mood":
             elif len(ss.pick) < 2:
                 ss.pick.append(e)
             st.rerun()
-    cheer_box(ss.pick)
     text = st.text_area("직접 입력", placeholder="지금 기분을 자유롭게 적어보세요!", height=80,
                         label_visibility="collapsed")
     if st.button("다음 ›", type="primary"):
@@ -537,14 +622,16 @@ elif page == "mood":
 elif page == "choice":
     nav("mood")
     mascot("거의 다 왔어! 조금만 더 알려줘!")
-    ss.activity = st.selectbox("① 무엇을 하고 싶나요?", list(activities))
-    ss.companion = st.radio("② 누구와 함께인가요?", list(companions), horizontal=True)
-    ss.mood_sel = st.multiselect("③ 어떤 분위기가 좋나요? (최대 2개)", list(moods),
-                                 default=["조용한"], max_selections=2)
-    ss.placement = st.radio("④ 실내·야외", placements, horizontal=True)
-    c1, c2 = st.columns(2)
-    ss.slot = c1.selectbox("⑤ 언제 가나요?", slots, index=1)
-    ss.season = c2.selectbox("⑥ 시기", seasons)
+    ss.setdefault("activity", "공부"); ss.setdefault("companion", "혼자")
+    ss.setdefault("mood_sel", ["조용한"]); ss.setdefault("placement", "상관없음")
+    ss.setdefault("slot", "점심"); ss.setdefault("season", "평소")
+    pick_grid("1", "무엇을 하고 싶나요?", list(activities), "activity", cols=2)
+    pick_grid("2", "누구와 함께인가요?", list(companions), "companion", cols=3)
+    pick_grid("3", "어떤 분위기가 좋나요?", list(moods), "mood_sel", multi=True, cols=2,
+              maxn=2, note="(최대 2개)")
+    pick_grid("4", "실내·야외", placements, "placement", cols=3)
+    pick_grid("5", "언제 가나요?", slots, "slot", cols=3)
+    pick_grid("6", "시기", seasons, "season", cols=2)
     if st.button("분석하기 ›", type="primary"):
         if not ss.mood_sel:
             st.warning("분위기를 1개 이상 골라 주세요.")
@@ -561,10 +648,12 @@ elif page == "analysis":
     conds = [ss.activity, ss.companion] + ss.mood_sel + [ss.placement, ss.slot, ss.season]
     st.markdown(f'<div class="card"><b>✨ AI 감정 분석 결과</b><br>현재 감정 {chip(ss.emotions)}<br>'
                 f'공간 욕구 {chip(needs)}<br>선택 조건 {chip(conds)}</div>', unsafe_allow_html=True)
-    cheer_box(ss.emotions)
     st.markdown("**공간 요구 특성 (0~5점)**")
     top = max(ss.weights.values())
-    bars({k: round(v / top * 5, 1) for k, v in sorted(ss.weights.items(), key=lambda x: -x[1])}, 5, "점")
+    req = {k: round(v / top * 5, 1) for k, v in sorted(ss.weights.items(), key=lambda x: -x[1])}
+    bars(req, 5, "점")
+    keys5 = list(req)[:5]
+    radar_card("공간 요구 특성 오각형", keys5, [req[k] for k in keys5])
     for e in ss.emotions:
         st.caption(ai_messages[e])
     if ss.slot == "점심" or ss.season == "시험기간":
@@ -577,15 +666,20 @@ elif page == "analysis":
 
 elif page == "top3":
     nav("analysis")
+    if ss.get("result") is None:
+        go("home")
     mascot("여기 어때?<br>네 마음에 잘 맞을 것 같아!")
     st.markdown("### 🏆 추천 공간 TOP 3")
-    cols = st.columns(3)
     for rank, (_, row) in enumerate(ss.result.iterrows(), 1):
-        with cols[rank - 1]:
-            st.markdown(place_card(row, rank, vertical=True), unsafe_allow_html=True)
-            if st.button("자세히 보기 ›", key=f"d{rank}"):
-                ss.selected = row["장소"]
-                go("detail")
+        st.markdown(place_card(row, rank), unsafe_allow_html=True)
+        if st.button("자세히 보기 ›", key=f"d{rank}"):
+            ss.selected = row["장소"]
+            go("detail")
+    top_row = ss.result.iloc[0]
+    keys5 = sorted(ss.weights, key=lambda k: -ss.weights[k])[:5]
+    top_w = max(ss.weights.values())
+    radar_card("나의 요구 vs 1위 장소", keys5, [round(ss.weights[k] / top_w * 5, 1) for k in keys5],
+               [top_row[k] for k in keys5], legend=True)
     _, mid, _ = st.columns([1, 2, 1])
     with mid:
         st.markdown("**추천이 도움이 됐나요?**")
@@ -610,14 +704,25 @@ elif page == "top3":
             go("map")
 
 elif page == "map":
-    nav("top3")
+    nav("top3" if ss.get("result") is not None else "home")
     mascot("지도로도 확인해볼까?")
     st.markdown("**📍 캠퍼스 지도** (회색: 전체 장소 / 색깔 별: 추천 TOP 3)")
-    components.html(create_map(ss.result)._repr_html_(), height=440)
-    st.markdown(place_card(ss.result.iloc[0], 1), unsafe_allow_html=True)
+    if ss.get("result") is None:
+        components.html(create_map(pd.DataFrame(columns=["장소", "적합도"]))._repr_html_(), height=440)
+    else:
+        components.html(create_map(ss.result)._repr_html_(), height=440)
+        top = ss.result.iloc[0]
+        st.markdown(place_card(top, 1), unsafe_allow_html=True)
+        if top["장소"] in locations:
+            lat, lon = locations[top["장소"]]
+            st.link_button("📍 이 장소로 가기 ›",
+                           f"https://www.google.com/maps/dir/?api=1&destination={lat},{lon}&travelmode=walking",
+                           type="primary")
 
 elif page == "detail":
     nav("top3")
+    if ss.get("result") is None or ss.get("selected") not in list(ss.result["장소"]):
+        go("home")
     row = ss.result[ss.result["장소"] == ss.selected].iloc[0]
     name = row["장소"]
     L, R = st.columns(2)
@@ -631,7 +736,7 @@ elif page == "detail":
         bars(dict(list(get_contributions(row, ss.weights).items())[:5]), 30, "점")
         reasons = ", ".join(get_reasons(row, ss.weights)) or "선택 조건을 종합해서 골랐어요"
         mp = find_img("mascot_detail") or find_img("mascot")
-        face = f'<img src="{img_uri(mp)}" style="width:70px;flex:none">' if mp else "🐴"
+        face = f'<img src="{img_uri(mp)}" style="width:180px;flex:none">' if mp else "🐴"
         st.markdown(f'<div class="card" style="display:flex;gap:12px;align-items:center;background:#dff3ef">'
                     f'{face}<div><b>슝슝이의 한마디!</b><br>{reasons} 지금 기분에 딱이에요! 💗</div></div>',
                     unsafe_allow_html=True)
@@ -673,7 +778,7 @@ elif page == "place":
         bars({f: row[f] for f in top}, 5, "점")
     place_extras(name)
     if name in locations:
-        components.html(create_map(ss.result, locations[name])._repr_html_() if "result" in ss else
+        components.html(create_map(ss.result, locations[name])._repr_html_() if ss.get("result") is not None else
                         create_map(pd.DataFrame(columns=["장소", "적합도"]), locations[name])._repr_html_(), height=440)
 
 elif page == "method":
