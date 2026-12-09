@@ -268,7 +268,7 @@ header,footer{visibility:hidden;}
 .qhead{font-weight:800;color:#1d3f55;font-size:1.02rem;margin:.2rem 0 .3rem}
 .qhead small{color:#7a93a0;font-weight:500;margin-left:4px}
 .stButton>button{font-size:.92rem}
-.phone{position:relative;width:100%;max-width:460px;margin:1rem auto 1.2rem;aspect-ratio:3/4;border-radius:34px;
+.phone{position:relative;background:linear-gradient(180deg,#bfe3fb,#e4f6f3);width:100%;max-width:460px;margin:1rem auto 1.2rem;aspect-ratio:3/4;border-radius:34px;
   box-shadow:0 10px 30px #1b9a9730;overflow:hidden;padding:2.2rem 2rem;box-sizing:border-box}
 .phone-top .sub{color:#2f5b73}
 .phone-title{font-size:2.1rem;font-weight:800;color:#1d3f55;line-height:1.2;margin:.2rem 0 .4rem}
@@ -567,10 +567,14 @@ page = ss.page
 if page == "home":
     bg = find_img("home_phone_bg") or find_img("home_web_bg")
     mp = find_img("mascot_home") or find_img("mascot")
-    bg_css = f"background:url({img_uri(bg)}) center/cover no-repeat;" if bg else "background:linear-gradient(180deg,#bfe3fb,#e4f6f3);"
+    if bg:
+        st.markdown(f"<style>.phone-bg{{background:url({img_uri(bg)}) center/cover no-repeat !important;}}</style>",
+                    unsafe_allow_html=True)
+    else:
+        st.warning("배경 그림을 찾지 못했어요. app.py와 같은 폴더의 images 폴더에 home_phone_bg.jpg를 넣어 주세요.")
     mascot_html = f'<img src="{img_uri(mp)}" class="phone-mascot">' if mp else '<div class="phone-mascot-emoji">🐴</div>'
     st.markdown(
-        f'<div class="phone" style="{bg_css}">'
+        '<div class="phone phone-bg">'
         '<div class="phone-top"><div class="sub">숭실대학교</div>'
         '<div class="phone-title">오늘 어디 가지? : SSU SPOT</div>'
         '<div class="sub">슝슝이와 함께하는<br>숭실대 공간 추천 서비스!</div></div>'
