@@ -263,6 +263,11 @@ header,footer{visibility:hidden;}
 .stButton>button[kind="primary"],.stButton button[data-testid="stBaseButton-primary"]{
   background:#1b8f8c;color:#fff;border:none;min-height:3.3rem;padding:.8rem 1.4rem;
   box-shadow:0 4px 12px #1b8f8c55}
+[data-testid="stVerticalBlockBorderWrapper"]{background:#ffffffe6;border-radius:22px;
+  box-shadow:0 3px 14px #1b9a9720;border:none!important;padding:.4rem .6rem}
+.qhead{font-weight:800;color:#1d3f55;font-size:1.02rem;margin:.2rem 0 .3rem}
+.qhead small{color:#7a93a0;font-weight:500;margin-left:4px}
+.stButton>button{font-size:.92rem}
 </style>""", unsafe_allow_html=True)
 
 ss = st.session_state
@@ -350,6 +355,31 @@ def radar_card(title, labels, v1, v2=None, legend=False):
             if legend else "")
     st.markdown(f'<div class="card"><b>🔷 {title}</b>{radar_svg(labels, v1, v2)}{note}</div>',
                 unsafe_allow_html=True)
+
+
+def pick_grid(no, label, options, key, multi=False, cols=2, maxn=None, note=""):
+    """흰 카드 안에 선택지 버튼을 그리드로 배치. 선택된 항목은 강조 색"""
+    ss.setdefault(key, [] if multi else None)
+    with st.container(border=True):
+        st.markdown(f'<div class="qhead">{no} {label}{f"<small>{note}</small>" if note else ""}</div>',
+                    unsafe_allow_html=True)
+        opts = list(options)
+        for i in range(0, len(opts), cols):
+            row = st.columns(cols)
+            for j, opt in enumerate(opts[i:i + cols]):
+                on = (opt in ss[key]) if multi else (ss[key] == opt)
+                if row[j].button(opt, key=f"{key}_{opt}", use_container_width=True,
+                                 type="primary" if on else "secondary"):
+                    if multi:
+                        if on:
+                            ss[key].remove(opt)
+                        elif maxn is None or len(ss[key]) < maxn:
+                            ss[key].append(opt)
+                        if not ss[key]:
+                            ss[key] = [opt] if False else ss[key]
+                    else:
+                        ss[key] = opt
+                    st.rerun()
 
 
 def nav(back):
@@ -504,8 +534,10 @@ if page == "home":
         if st.button("지금 시작하기 ›", type="primary"):
             ss.pick = []
             go("mood")
-        if st.button(f"⭐ 즐겨찾기 보기 ({len(get_favs())})"):
-            go("favs")
+        if st.button("🗺️ 숭실대 지도 보기"):
+            ss.selected = None
+            ss.setdefault("result", None)
+            go("map")
     with R:
         p = find_img("mascot_home") or find_img("mascot")
         if p:
@@ -547,14 +579,16 @@ elif page == "mood":
 elif page == "choice":
     nav("mood")
     mascot("거의 다 왔어! 조금만 더 알려줘!")
-    ss.activity = st.selectbox("① 무엇을 하고 싶나요?", list(activities))
-    ss.companion = st.radio("② 누구와 함께인가요?", list(companions), horizontal=True)
-    ss.mood_sel = st.multiselect("③ 어떤 분위기가 좋나요? (최대 2개)", list(moods),
-                                 default=["조용한"], max_selections=2)
-    ss.placement = st.radio("④ 실내·야외", placements, horizontal=True)
-    c1, c2 = st.columns(2)
-    ss.slot = c1.selectbox("⑤ 언제 가나요?", slots, index=1)
-    ss.season = c2.selectbox("⑥ 시기", seasons)
+    ss.setdefault("activity", "공부"); ss.setdefault("companion", "혼자")
+    ss.setdefault("mood_sel", ["조용한"]); ss.setdefault("placement", "상관없음")
+    ss.setdefault("slot", "점심"); ss.setdefault("season", "평소")
+    pick_grid("1", "무엇을 하고 싶나요?", list(activities), "activity", cols=2)
+    pick_grid("2", "누구와 함께인가요?", list(companions), "companion", cols=3)
+    pick_grid("3", "어떤 분위기가 좋나요?", list(moods), "mood_sel", multi=True, cols=2,
+              maxn=2, note="(최대 2개)")
+    pick_grid("4", "실내·야외", placements, "placement", cols=3)
+    pick_grid("5", "언제 가나요?", slots, "slot", cols=3)
+    pick_grid("6", "시기", seasons, "season", cols=2)
     if st.button("분석하기 ›", type="primary"):
         if not ss.mood_sel:
             st.warning("분위기를 1개 이상 골라 주세요.")
@@ -623,14 +657,17 @@ elif page == "map":
     nav("top3")
     mascot("지도로도 확인해볼까?")
     st.markdown("**📍 캠퍼스 지도** (회색: 전체 장소 / 색깔 별: 추천 TOP 3)")
-    components.html(create_map(ss.result)._repr_html_(), height=440)
-    top = ss.result.iloc[0]
-    st.markdown(place_card(top, 1), unsafe_allow_html=True)
-    if top["장소"] in locations:
-        lat, lon = locations[top["장소"]]
-        st.link_button("📍 이 장소로 가기 ›",
-                       f"https://www.google.com/maps/dir/?api=1&destination={lat},{lon}&travelmode=walking",
-                       type="primary")
+    if ss.get("result") is None:
+        components.html(create_map(pd.DataFrame(columns=["장소", "적합도"]))._repr_html_(), height=440)
+    else:
+        components.html(create_map(ss.result)._repr_html_(), height=440)
+        top = ss.result.iloc[0]
+        st.markdown(place_card(top, 1), unsafe_allow_html=True)
+        if top["장소"] in locations:
+            lat, lon = locations[top["장소"]]
+            st.link_button("📍 이 장소로 가기 ›",
+                           f"https://www.google.com/maps/dir/?api=1&destination={lat},{lon}&travelmode=walking",
+                           type="primary")
 
 elif page == "detail":
     nav("top3")
