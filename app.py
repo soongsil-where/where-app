@@ -370,6 +370,17 @@ def radar_card(title, labels, v1, v2=None, legend=False):
                 unsafe_allow_html=True)
 
 
+# 선택지 앞에 붙는 이모티콘 (값은 그대로, 버튼 글자에만 표시)
+ICONS = {
+    "공부": "📚", "팀플·대화": "💬", "쉬기·멍때리기": "☁️", "식사·간식": "🍜", "산책": "🌳",
+    "혼자": "😊", "친구와": "🧑‍🤝‍🧑", "여럿이(팀)": "👥",
+    "조용한": "🤫", "한적한": "🍃", "자연과 가까운": "🌿", "탁 트인": "🌤️", "아늑한": "🛋️", "활기찬": "✨",
+    "상관없음": "🔀", "실내": "🏢", "야외": "🏞️",
+    "오전": "🌅", "점심": "🍱", "오후": "☀️", "저녁": "🌙", "수업 전후": "📖",
+    "평소": "📅", "시험기간": "📝",
+}
+
+
 def pick_grid(no, label, options, key, multi=False, cols=2, maxn=None, note=""):
     """흰 카드 안에 선택지 버튼을 그리드로 배치. 선택된 항목은 강조 색"""
     ss.setdefault(key, [] if multi else None)
@@ -381,7 +392,8 @@ def pick_grid(no, label, options, key, multi=False, cols=2, maxn=None, note=""):
             row = st.columns(cols)
             for j, opt in enumerate(opts[i:i + cols]):
                 on = (opt in ss[key]) if multi else (ss[key] == opt)
-                if row[j].button(opt, key=f"{key}_{opt}", use_container_width=True,
+                text = f"{ICONS.get(opt, '')} {opt}".strip()
+                if row[j].button(text, key=f"{key}_{opt}", use_container_width=True,
                                  type="primary" if on else "secondary"):
                     if multi:
                         if on:
